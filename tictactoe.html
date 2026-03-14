@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>OpenGameLearner - TicTacToe</title>
+
+<link rel="stylesheet" href="/static/style.css">
+
+<style>
+
+body{
+margin:0;
+font-family:"Segoe UI",sans-serif;
+background:
+radial-gradient(circle at top,#164e63 0%,transparent 32%),
+linear-gradient(135deg,#08111f,#020617 55%,#0f172a);
+color:#e2e8f0;
+display:flex;
+align-items:center;
+justify-content:center;
+min-height:100vh;
+padding:24px;
+box-sizing:border-box;
+}
+
+.layout{
+width:min(1100px,100%);
+display:grid;
+grid-template-columns:minmax(320px,420px) minmax(320px,1fr);
+gap:24px;
+align-items:stretch;
+}
+
+.hero{
+padding:28px;
+border-radius:24px;
+background:rgba(15,23,42,0.72);
+border:1px solid rgba(148,163,184,0.16);
+box-shadow:0 20px 60px rgba(0,0,0,0.35);
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+}
+
+.eyebrow{
+font-size:12px;
+letter-spacing:0.18em;
+text-transform:uppercase;
+color:#7dd3fc;
+margin-bottom:10px;
+}
+
+.title{
+font-size:40px;
+line-height:1.05;
+margin:0 0 12px;
+color:#f8fafc;
+}
+
+.subtitle{
+margin:0 0 24px;
+color:#94a3b8;
+font-size:16px;
+line-height:1.6;
+}
+
+.glass{
+background:rgba(15,23,42,0.82);
+backdrop-filter:blur(18px);
+border:1px solid rgba(148,163,184,0.14);
+border-radius:24px;
+padding:28px;
+box-shadow:0 18px 60px rgba(0,0,0,0.4);
+}
+
+.board{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+}
+
+.cell{
+aspect-ratio:1;
+min-height:90px;
+border-radius:18px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:56px;
+font-weight:700;
+cursor:pointer;
+transition:transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+background:rgba(255,255,255,0.04);
+border:1px solid rgba(148,163,184,0.16);
+}
+
+.cell:hover{
+transform:translateY(-2px);
+background:rgba(56,189,248,0.14);
+border-color:rgba(125,211,252,0.45);
+}
+
+.cell.disabled{
+cursor:not-allowed;
+opacity:0.72;
+}
+
+.dashboard{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:16px;
+margin-top:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.03);
+border:1px solid rgba(148,163,184,0.12);
+border-radius:18px;
+padding:18px;
+}
+
+.card.wide{
+grid-column:1 / -1;
+}
+
+.label{
+font-size:12px;
+letter-spacing:0.08em;
+text-transform:uppercase;
+color:#94a3b8;
+margin-bottom:10px;
+}
+
+.status{
+font-size:22px;
+font-weight:700;
+color:#f8fafc;
+margin-bottom:6px;
+}
+
+.verdict{
+font-size:14px;
+line-height:1.5;
+color:#cbd5e1;
+}
+
+.bar{
+height:14px;
+background:#1e293b;
+border-radius:999px;
+margin-top:10px;
+overflow:hidden;
+}
+
+.fill{
+height:100%;
+background:linear-gradient(90deg,#38bdf8,#22c55e);
+transition:width 0.25s ease;
+}
+
+.metric{
+font-size:28px;
+font-weight:700;
+color:#f8fafc;
+}
+
+.moves{
+display:grid;
+gap:10px;
+}
+
+.move{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:12px 14px;
+border-radius:14px;
+background:rgba(15,23,42,0.72);
+border:1px solid rgba(148,163,184,0.14);
+}
+
+.move small{
+display:block;
+color:#94a3b8;
+font-size:12px;
+margin-top:4px;
+}
+
+.actions{
+display:flex;
+gap:12px;
+margin-top:22px;
+}
+
+button,a.button{
+padding:12px 18px;
+border:none;
+border-radius:999px;
+background:#67e8f9;
+color:#082f49;
+cursor:pointer;
+font-weight:700;
+text-decoration:none;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+}
+
+button.secondary,a.button.secondary{
+background:transparent;
+color:#e2e8f0;
+border:1px solid rgba(148,163,184,0.24);
+}
+
+@media (max-width: 900px){
+body{
+padding:16px;
+}
+
+.layout{
+grid-template-columns:1fr;
+}
+
+.dashboard{
+grid-template-columns:1fr;
+}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="layout">
+
+<section class="hero">
+<div>
+<div class="eyebrow">Explainable Game AI</div>
+<h1 class="title">Play Tic-Tac-Toe against the model</h1>
+<p class="subtitle">
+Each turn shows what the AI searched, how confident it is, and which moves it preferred.
+</p>
+</div>
+
+<div>
+<div class="label">How to use</div>
+<p class="subtitle">
+You play as X. The AI plays as O using Monte Carlo Tree Search guided by the neural network.
+</p>
+<div class="actions">
+<button onclick="resetGame()">Reset Game</button>
+<a href="/" class="button secondary">Back Home</a>
+</div>
+</div>
+</section>
+
+<section class="glass">
+<div id="board" class="board"></div>
+
+<div class="dashboard">
+<div class="card">
+<div class="label">Game Status</div>
+<div id="statusText" class="status">Your turn.</div>
+<div id="verdictText" class="verdict">The board is waiting for the first move.</div>
+</div>
+
+<div class="card">
+<div class="label">AI Evaluation</div>
+<div id="valueLabel" class="metric">50%</div>
+<div class="bar">
+<div id="valueBar" class="fill" style="width:50%"></div>
+</div>
+</div>
+
+<div class="card wide">
+<div class="label">Top AI Candidate Moves</div>
+<div id="topMoves" class="moves"></div>
+</div>
+</div>
+</section>
+
+</div>
+
+<script>
+
+const boardEl = document.getElementById("board")
+const statusEl = document.getElementById("statusText")
+const verdictEl = document.getElementById("verdictText")
+const valueBarEl = document.getElementById("valueBar")
+const valueLabelEl = document.getElementById("valueLabel")
+const topMovesEl = document.getElementById("topMoves")
+
+let boardState = Array(9).fill(0)
+let gameOver = false
+let isWaiting = false
+
+function renderBoard(){
+boardEl.innerHTML=""
+
+boardState.forEach((value, index) => {
+const cell = document.createElement("div")
+cell.className = "cell"
+
+if(value === 1) cell.innerText = "X"
+if(value === -1) cell.innerText = "O"
+
+if(gameOver || isWaiting || value !== 0){
+cell.classList.add("disabled")
+}else{
+cell.onclick = () => playerMove(index)
+}
+
+boardEl.appendChild(cell)
+})
+}
+
+async function playerMove(index){
+if(boardState[index] !== 0 || gameOver || isWaiting) return
+
+isWaiting = true
+statusEl.textContent = "AI is thinking..."
+renderBoard()
+
+const res = await fetch("/move", {
+method: "POST",
+headers: {"Content-Type": "application/json"},
+body: JSON.stringify({action: index})
+})
+
+const data = await res.json()
+
+if(!res.ok){
+statusEl.textContent = data.error || "Move failed."
+isWaiting = false
+renderBoard()
+return
+}
+
+boardState = data.board.flat()
+gameOver = data.winner !== null
+
+isWaiting = false
+renderBoard()
+renderHeatmap(data.heatmap)
+renderValue(data.value)
+renderStatus(data.status, data.verdict)
+renderTopMoves(data.top_moves || [])
+}
+
+function renderHeatmap(probs){
+document.querySelectorAll(".cell").forEach((cell, index) => {
+const probability = probs?.[index] || 0
+cell.style.background = "rgba(56,189,248," + (probability * 0.6) + ")"
+})
+}
+
+function renderValue(value){
+const percent = (value + 1) / 2 * 100
+valueBarEl.style.width = percent + "%"
+valueLabelEl.textContent = Math.round(percent) + "%"
+}
+
+function renderStatus(status, verdict){
+statusEl.textContent = status || "Your turn."
+verdictEl.textContent = verdict || "The position is close."
+}
+
+function renderTopMoves(moves){
+if(!moves.length){
+topMovesEl.innerHTML = "<div class='move'><div>No search data yet</div><div>--</div></div>"
+return
+}
+
+topMovesEl.innerHTML = moves.map((move, index) => `
+<div class="move">
+<div>
+<strong>#${index + 1} Move ${move.action}</strong>
+<small>Row ${move.row + 1}, Col ${move.col + 1}</small>
+</div>
+<div>${Math.round((move.visit_score || 0) * 100)}%</div>
+</div>
+`).join("")
+}
+
+async function resetGame(){
+await fetch("/reset", {method: "POST"})
+boardState = Array(9).fill(0)
+gameOver = false
+isWaiting = false
+renderBoard()
+renderHeatmap(Array(9).fill(0))
+renderValue(0)
+renderStatus("Your turn.", "The board is waiting for the first move.")
+renderTopMoves([])
+}
+
+renderBoard()
+renderTopMoves([])
+
+</script>
+
+</body>
+
+</html>

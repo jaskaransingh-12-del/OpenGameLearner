@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>OpenGameLearner - Snake AI</title>
+
+<style>
+
+:root{
+--bg-1:#07111f;
+--bg-2:#0b172a;
+--glass:rgba(255,255,255,0.08);
+--line:rgba(255,255,255,0.12);
+--text:#f7fbff;
+--muted:#9fb1c8;
+--accent:#83e5ff;
+--accent-2:#8bffd5;
+}
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+color:var(--text);
+background:
+radial-gradient(circle at 15% 15%,rgba(131,229,255,0.22),transparent 24%),
+radial-gradient(circle at 85% 0%,rgba(139,255,213,0.18),transparent 30%),
+linear-gradient(160deg,var(--bg-1),var(--bg-2) 55%,#040814);
+min-height:100vh;
+padding:24px;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.shell{
+width:min(1150px,100%);
+display:grid;
+grid-template-columns:420px minmax(320px,1fr);
+gap:24px;
+}
+
+.panel{
+border-radius:30px;
+padding:28px;
+background:linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.05));
+border:1px solid var(--line);
+backdrop-filter:blur(28px) saturate(160%);
+box-shadow:0 28px 80px rgba(0,0,0,0.34);
+}
+
+.eyebrow{
+display:inline-flex;
+padding:8px 12px;
+border-radius:999px;
+font-size:12px;
+letter-spacing:0.14em;
+text-transform:uppercase;
+color:var(--accent);
+background:rgba(255,255,255,0.08);
+border:1px solid rgba(255,255,255,0.12);
+}
+
+.title{
+font-size:50px;
+line-height:0.96;
+letter-spacing:-0.05em;
+margin:18px 0 14px;
+}
+
+.copy{
+font-size:15px;
+line-height:1.7;
+color:var(--muted);
+margin:0 0 22px;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+margin:18px 0 24px;
+}
+
+.stat{
+padding:16px;
+border-radius:22px;
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.08);
+}
+
+.stat-value{
+font-size:28px;
+font-weight:700;
+letter-spacing:-0.04em;
+}
+
+.stat-label{
+margin-top:6px;
+font-size:13px;
+color:var(--muted);
+}
+
+.actions{
+display:flex;
+flex-wrap:wrap;
+gap:12px;
+}
+
+button,a.button{
+padding:13px 18px;
+border:none;
+border-radius:999px;
+font-weight:700;
+cursor:pointer;
+text-decoration:none;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+}
+
+button{
+background:linear-gradient(135deg,var(--accent),var(--accent-2));
+color:#032033;
+}
+
+a.button{
+background:rgba(255,255,255,0.05);
+color:var(--text);
+border:1px solid var(--line);
+}
+
+.board-wrap{
+display:flex;
+flex-direction:column;
+gap:18px;
+}
+
+.status-bar{
+display:flex;
+justify-content:space-between;
+gap:12px;
+padding:16px 18px;
+border-radius:22px;
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.08);
+font-size:14px;
+color:var(--muted);
+}
+
+canvas{
+width:100%;
+max-width:640px;
+aspect-ratio:1;
+background:
+linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.02)),
+rgba(5,12,24,0.92);
+border-radius:32px;
+border:1px solid rgba(255,255,255,0.1);
+box-shadow:inset 0 1px 0 rgba(255,255,255,0.08),0 26px 60px rgba(0,0,0,0.34);
+}
+
+.legend{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:12px;
+}
+
+.legend-item{
+padding:14px 16px;
+border-radius:18px;
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.08);
+font-size:13px;
+line-height:1.6;
+color:var(--muted);
+}
+
+.legend-item strong{
+display:block;
+font-size:14px;
+color:var(--text);
+margin-bottom:6px;
+}
+
+@media (max-width: 980px){
+.shell{
+grid-template-columns:1fr;
+}
+}
+
+@media (max-width: 720px){
+body{
+padding:16px;
+}
+
+.panel{
+padding:22px;
+border-radius:24px;
+}
+
+.legend,.stats{
+grid-template-columns:1fr;
+}
+
+.title{
+font-size:40px;
+}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main class="shell">
+<section class="panel">
+<div class="eyebrow">Autonomous Demo</div>
+<h1 class="title">Snake AI on autopilot.</h1>
+<p class="copy">
+This agent scores every legal direction on each frame, balancing food distance, wall danger, and self-collision risk to stay alive while chasing growth.
+</p>
+
+<div class="stats">
+<div class="stat">
+<div id="scoreValue" class="stat-value">0</div>
+<div class="stat-label">Score</div>
+</div>
+<div class="stat">
+<div id="stepsValue" class="stat-value">0</div>
+<div class="stat-label">Steps</div>
+</div>
+<div class="stat">
+<div id="bestScoreValue" class="stat-value">0</div>
+<div class="stat-label">Best score</div>
+</div>
+<div class="stat">
+<div id="modeValue" class="stat-value" style="font-size:18px;padding-top:8px;">AUTOPILOT</div>
+<div class="stat-label">Control mode</div>
+</div>
+</div>
+
+<div class="actions">
+<button onclick="resetGame()">Restart Run</button>
+<a href="/" class="button">Back Home</a>
+</div>
+</section>
+
+<section class="board-wrap">
+<div class="status-bar">
+<span id="statusText">AI is scanning the board.</span>
+<span id="targetText">Target: food</span>
+</div>
+
+<canvas id="game" width="640" height="640"></canvas>
+
+<div class="legend">
+<div class="legend-item">
+<strong>Decision rule</strong>
+The AI prefers safe moves, then shortens distance to food, then maximizes future space.
+</div>
+<div class="legend-item">
+<strong>Visuals</strong>
+Cyan head, teal body, coral food, and a soft grid make state changes easy to read.
+</div>
+<div class="legend-item">
+<strong>Reset behavior</strong>
+When the snake crashes, the run pauses briefly and a fresh autonomous run begins.
+</div>
+</div>
+</section>
+</main>
+
+<script>
+
+const canvas = document.getElementById("game")
+const ctx = canvas.getContext("2d")
+const scoreValue = document.getElementById("scoreValue")
+const stepsValue = document.getElementById("stepsValue")
+const bestScoreValue = document.getElementById("bestScoreValue")
+const statusText = document.getElementById("statusText")
+const targetText = document.getElementById("targetText")
+
+const gridSize = 20
+const tileCount = 20
+const tilePx = canvas.width / tileCount
+
+const DIRECTIONS = {
+UP: {x: 0, y: -1},
+DOWN: {x: 0, y: 1},
+LEFT: {x: -1, y: 0},
+RIGHT: {x: 1, y: 0}
+}
+
+let snake = []
+let direction = DIRECTIONS.RIGHT
+let food = {x: 5, y: 5}
+let score = 0
+let bestScore = 0
+let steps = 0
+let gameTimer = null
+let crashPause = false
+
+function resetGame(){
+snake = [
+{x: 8, y: 10},
+{x: 7, y: 10},
+{x: 6, y: 10}
+]
+direction = DIRECTIONS.RIGHT
+food = randomFood()
+score = 0
+steps = 0
+crashPause = false
+updateHud("AI is scanning the board.")
+draw()
+}
+
+function randomFood(){
+let candidate
+do{
+candidate = {
+x: Math.floor(Math.random() * tileCount),
+y: Math.floor(Math.random() * tileCount)
+}
+}while(isSnakeCell(candidate))
+return candidate
+}
+
+function isSnakeCell(cell, body = snake){
+return body.some(segment => segment.x === cell.x && segment.y === cell.y)
+}
+
+function isInside(cell){
+return cell.x >= 0 && cell.x < tileCount && cell.y >= 0 && cell.y < tileCount
+}
+
+function nextHead(dir){
+return {
+x: snake[0].x + dir.x,
+y: snake[0].y + dir.y
+}
+}
+
+function isReverse(dir){
+return snake.length > 1 &&
+snake[0].x + dir.x === snake[1].x &&
+snake[0].y + dir.y === snake[1].y
+}
+
+function floodFillSpace(start, body){
+if(!isInside(start) || isSnakeCell(start, body)) return 0
+
+const seen = new Set()
+const queue = [start]
+let count = 0
+
+while(queue.length){
+const current = queue.shift()
+const key = `${current.x},${current.y}`
+if(seen.has(key)) continue
+if(!isInside(current) || isSnakeCell(current, body)) continue
+seen.add(key)
+count += 1
+
+for(const option of Object.values(DIRECTIONS)){
+queue.push({x: current.x + option.x, y: current.y + option.y})
+}
+}
+
+return count
+}
+
+function chooseDirection(){
+let bestMove = direction
+let bestMoveScore = -Infinity
+
+for(const option of Object.values(DIRECTIONS)){
+if(isReverse(option)) continue
+
+const head = nextHead(option)
+const willEat = head.x === food.x && head.y === food.y
+const simulatedBody = [head, ...snake]
+
+if(!willEat){
+simulatedBody.pop()
+}
+
+if(!isInside(head) || isSnakeCell(head, simulatedBody.slice(1))){
+continue
+}
+
+const distance = Math.abs(head.x - food.x) + Math.abs(head.y - food.y)
+const freeSpace = floodFillSpace(head, simulatedBody.slice(1))
+const wallBuffer = Math.min(head.x, head.y, tileCount - 1 - head.x, tileCount - 1 - head.y)
+const centerBias = -Math.abs(head.x - tileCount / 2) - Math.abs(head.y - tileCount / 2)
+
+const score =
+(willEat ? 600 : 0) +
+freeSpace * 4 +
+wallBuffer * 9 +
+centerBias -
+distance * 14
+
+if(score > bestMoveScore){
+bestMoveScore = score
+bestMove = option
+}
+}
+
+return bestMove
+}
+
+function update(){
+if(crashPause) return
+
+direction = chooseDirection()
+const head = nextHead(direction)
+
+if(!isInside(head) || isSnakeCell(head)){
+bestScore = Math.max(bestScore, score)
+updateHud("Crash detected. Restarting run...")
+crashPause = true
+clearInterval(gameTimer)
+draw(true)
+setTimeout(() => {
+resetGame()
+startLoop()
+}, 900)
+return
+}
+
+snake.unshift(head)
+steps += 1
+
+if(head.x === food.x && head.y === food.y){
+score += 1
+bestScore = Math.max(bestScore, score)
+food = randomFood()
+updateHud("Food captured. Re-planning route.")
+}else{
+snake.pop()
+updateHud("AI is scanning the board.")
+}
+
+draw()
+}
+
+function updateHud(message){
+scoreValue.textContent = String(score)
+stepsValue.textContent = String(steps)
+bestScoreValue.textContent = String(bestScore)
+statusText.textContent = message
+targetText.textContent = `Target: (${food.x}, ${food.y})`
+}
+
+function draw(crashed = false){
+ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+for(let x = 0; x < tileCount; x += 1){
+for(let y = 0; y < tileCount; y += 1){
+ctx.fillStyle = (x + y) % 2 === 0 ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.018)"
+ctx.fillRect(x * tilePx, y * tilePx, tilePx, tilePx)
+}
+}
+
+ctx.fillStyle = "rgba(255,120,94,0.95)"
+drawRoundedRect(food.x * tilePx + 6, food.y * tilePx + 6, tilePx - 12, tilePx - 12, 12)
+
+snake.forEach((segment, index) => {
+ctx.fillStyle = index === 0
+? (crashed ? "rgba(255,99,132,0.95)" : "rgba(131,229,255,0.98)")
+: "rgba(86,246,204,0.88)"
+drawRoundedRect(segment.x * tilePx + 4, segment.y * tilePx + 4, tilePx - 8, tilePx - 8, 14)
+})
+}
+
+function drawRoundedRect(x, y, width, height, radius){
+const r = Math.min(radius, width / 2, height / 2)
+ctx.beginPath()
+ctx.moveTo(x + r, y)
+ctx.arcTo(x + width, y, x + width, y + height, r)
+ctx.arcTo(x + width, y + height, x, y + height, r)
+ctx.arcTo(x, y + height, x, y, r)
+ctx.arcTo(x, y, x + width, y, r)
+ctx.closePath()
+ctx.fill()
+}
+
+function startLoop(){
+clearInterval(gameTimer)
+gameTimer = setInterval(update, 120)
+}
+
+resetGame()
+startLoop()
+
+</script>
+
+</body>
+
+</html>

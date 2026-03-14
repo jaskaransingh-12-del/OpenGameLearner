@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>OpenGameLearner</title>
+
+<link rel="stylesheet" href="/static/style.css">
+
+<style>
+
+:root{
+--bg-1:#07111f;
+--bg-2:#0b172a;
+--glass:rgba(255,255,255,0.08);
+--glass-strong:rgba(255,255,255,0.12);
+--text:#f7fbff;
+--muted:#9fb1c8;
+--accent:#83e5ff;
+--accent-2:#8bffd5;
+--line:rgba(255,255,255,0.12);
+--shadow:0 30px 80px rgba(0,0,0,0.35);
+}
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+color:var(--text);
+background:
+radial-gradient(circle at 10% 10%,rgba(131,229,255,0.28),transparent 26%),
+radial-gradient(circle at 90% 20%,rgba(139,255,213,0.18),transparent 24%),
+radial-gradient(circle at 50% 100%,rgba(109,40,217,0.18),transparent 34%),
+linear-gradient(160deg,var(--bg-1),var(--bg-2) 55%,#040814);
+min-height:100vh;
+padding:28px;
+overflow-x:hidden;
+}
+
+.shell{
+width:min(1220px,100%);
+margin:0 auto;
+display:grid;
+gap:24px;
+}
+
+.glass{
+background:linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.05));
+border:1px solid var(--line);
+backdrop-filter:blur(30px) saturate(160%);
+box-shadow:var(--shadow);
+}
+
+.hero{
+border-radius:34px;
+padding:34px;
+display:grid;
+grid-template-columns:1.5fr 1fr;
+gap:22px;
+align-items:stretch;
+}
+
+.eyebrow{
+display:inline-flex;
+align-items:center;
+gap:8px;
+padding:8px 14px;
+border-radius:999px;
+background:rgba(255,255,255,0.08);
+border:1px solid rgba(255,255,255,0.12);
+font-size:12px;
+letter-spacing:0.14em;
+text-transform:uppercase;
+color:var(--accent);
+}
+
+.title{
+font-size:clamp(46px,7vw,82px);
+line-height:0.95;
+letter-spacing:-0.05em;
+margin:18px 0 18px;
+max-width:10ch;
+}
+
+.lead{
+max-width:58ch;
+font-size:17px;
+line-height:1.7;
+color:var(--muted);
+margin:0 0 26px;
+}
+
+.cta-row{
+display:flex;
+flex-wrap:wrap;
+gap:14px;
+}
+
+.cta,.cta-secondary{
+text-decoration:none;
+padding:14px 20px;
+border-radius:999px;
+font-weight:700;
+font-size:15px;
+display:inline-flex;
+align-items:center;
+justify-content:center;
+}
+
+.cta{
+color:#032033;
+background:linear-gradient(135deg,var(--accent),var(--accent-2));
+box-shadow:0 16px 32px rgba(131,229,255,0.2);
+}
+
+.cta-secondary{
+color:var(--text);
+border:1px solid var(--line);
+background:rgba(255,255,255,0.05);
+}
+
+.hero-side{
+display:grid;
+gap:16px;
+}
+
+.creator-card,.signal-card{
+border-radius:28px;
+padding:22px;
+background:rgba(255,255,255,0.07);
+border:1px solid rgba(255,255,255,0.12);
+}
+
+.creator-meta{
+font-size:13px;
+letter-spacing:0.12em;
+text-transform:uppercase;
+color:var(--muted);
+}
+
+.creator-name{
+font-size:32px;
+font-weight:700;
+letter-spacing:-0.04em;
+margin-top:10px;
+}
+
+.creator-role{
+font-size:16px;
+color:var(--accent);
+margin-top:6px;
+}
+
+.creator-blurb{
+font-size:15px;
+line-height:1.7;
+color:var(--muted);
+margin-top:14px;
+}
+
+.signal-grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+margin-top:18px;
+}
+
+.signal{
+padding:14px;
+border-radius:20px;
+background:rgba(255,255,255,0.06);
+border:1px solid rgba(255,255,255,0.1);
+}
+
+.signal-value{
+font-size:26px;
+font-weight:700;
+letter-spacing:-0.04em;
+}
+
+.signal-label{
+margin-top:6px;
+font-size:13px;
+color:var(--muted);
+}
+
+.grid{
+display:grid;
+grid-template-columns:1.2fr 0.8fr;
+gap:24px;
+}
+
+.section{
+border-radius:30px;
+padding:28px;
+}
+
+.section-title{
+font-size:22px;
+font-weight:700;
+letter-spacing:-0.03em;
+margin:0 0 10px;
+}
+
+.section-copy{
+font-size:15px;
+line-height:1.7;
+color:var(--muted);
+margin:0 0 22px;
+}
+
+.game-grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:16px;
+}
+
+.game-card{
+text-decoration:none;
+color:inherit;
+padding:22px;
+border-radius:26px;
+background:rgba(255,255,255,0.06);
+border:1px solid rgba(255,255,255,0.1);
+display:block;
+min-height:210px;
+position:relative;
+overflow:hidden;
+transition:transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.game-card:hover{
+transform:translateY(-6px);
+background:rgba(255,255,255,0.1);
+border-color:rgba(131,229,255,0.35);
+}
+
+.badge{
+display:inline-flex;
+padding:8px 12px;
+border-radius:999px;
+font-size:12px;
+font-weight:700;
+letter-spacing:0.08em;
+text-transform:uppercase;
+background:rgba(255,255,255,0.08);
+border:1px solid rgba(255,255,255,0.12);
+color:var(--accent);
+}
+
+.game-name{
+font-size:32px;
+font-weight:700;
+letter-spacing:-0.04em;
+margin-top:18px;
+}
+
+.game-description{
+margin-top:10px;
+font-size:15px;
+line-height:1.7;
+color:var(--muted);
+max-width:28ch;
+}
+
+.game-foot{
+position:absolute;
+left:22px;
+right:22px;
+bottom:20px;
+display:flex;
+justify-content:space-between;
+font-size:13px;
+color:#d8e8f7;
+}
+
+.list{
+display:grid;
+gap:14px;
+}
+
+.list-item{
+padding:16px 18px;
+border-radius:22px;
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.08);
+}
+
+.list-item strong{
+display:block;
+font-size:15px;
+margin-bottom:6px;
+}
+
+.list-item span{
+font-size:14px;
+line-height:1.6;
+color:var(--muted);
+}
+
+.footer{
+padding:0 6px 10px;
+font-size:13px;
+color:var(--muted);
+text-align:center;
+}
+
+@media (max-width: 980px){
+.hero,.grid{
+grid-template-columns:1fr;
+}
+}
+
+@media (max-width: 720px){
+body{
+padding:16px;
+}
+
+.hero,.section{
+padding:22px;
+border-radius:26px;
+}
+
+.game-grid,.signal-grid{
+grid-template-columns:1fr;
+}
+
+.title{
+max-width:none;
+}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<main class="shell">
+<section class="hero glass">
+<div>
+<div class="eyebrow">Neural Playgrounds</div>
+<h1 class="title">Interactive AI that learns to play.</h1>
+<p class="lead">
+OpenGameLearner is a compact showcase of game intelligence: neural evaluation, search-driven decision making, and polished interfaces designed to make model behavior easier to understand.
+</p>
+<div class="cta-row">
+<a href="/tictactoe" class="cta">Open Tic-Tac-Toe</a>
+<a href="/snake" class="cta-secondary">Watch Snake AI</a>
+</div>
+</div>
+
+<div class="hero-side">
+<div class="creator-card">
+<div class="creator-meta">Created By</div>
+<div class="creator-name">{{ creator_name }}</div>
+<div class="creator-role">{{ creator_role }}</div>
+<div class="creator-blurb">{{ creator_blurb }}</div>
+<div class="signal-grid">
+<div class="signal">
+<div class="signal-value">2</div>
+<div class="signal-label">Live game demos</div>
+</div>
+<div class="signal">
+<div class="signal-value">MCTS</div>
+<div class="signal-label">Search engine</div>
+</div>
+<div class="signal">
+<div class="signal-value">PyTorch</div>
+<div class="signal-label">Model stack</div>
+</div>
+<div class="signal">
+<div class="signal-value">Flask</div>
+<div class="signal-label">Serving layer</div>
+</div>
+</div>
+</div>
+
+<div class="signal-card">
+<div class="section-title">What this project shows</div>
+<p class="section-copy">
+Instead of hiding the model behind a button, the interface surfaces confidence, search preference, and live game state so the AI feels inspectable, not mysterious.
+</p>
+</div>
+</div>
+</section>
+
+<section class="grid">
+<div class="section glass">
+<h2 class="section-title">Playable demos</h2>
+<p class="section-copy">
+Each experience highlights a different part of the system: explainable turn-based reasoning in Tic-Tac-Toe and autonomous survival behavior in Snake.
+</p>
+
+<div class="game-grid">
+<a href="/tictactoe" class="game-card">
+<div class="badge">Explainable AI</div>
+<div class="game-name">Tic-Tac-Toe</div>
+<div class="game-description">
+Play against a model-backed opponent and inspect its evaluation, preferred moves, and game outcome in real time.
+</div>
+<div class="game-foot">
+<span>Neural net + MCTS</span>
+<span>Open demo</span>
+</div>
+</a>
+
+<a href="/snake" class="game-card">
+<div class="badge">Autonomous Agent</div>
+<div class="game-name">Snake</div>
+<div class="game-description">
+Watch an AI pilot the snake toward food while avoiding collisions using fast path scoring and danger checks.
+</div>
+<div class="game-foot">
+<span>Heuristic AI loop</span>
+<span>Watch live</span>
+</div>
+</a>
+</div>
+</div>
+
+<div class="section glass">
+<h2 class="section-title">Project highlights</h2>
+<p class="section-copy">
+The stack is intentionally small so the learning loop stays understandable and easy to extend.
+</p>
+<div class="list">
+<div class="list-item">
+<strong>Readable architecture</strong>
+<span>Training, environments, search, and UI are split into focused modules.</span>
+</div>
+<div class="list-item">
+<strong>Portfolio-ready presentation</strong>
+<span>The homepage now explains the project clearly and presents your role up front.</span>
+</div>
+<div class="list-item">
+<strong>Built for iteration</strong>
+<span>You can expand this into more games, stronger models, or richer AI explanations over time.</span>
+</div>
+</div>
+</div>
+</section>
+
+<div class="footer">
+OpenGameLearner • interactive game AI showcase
+</div>
+</main>
+
+</body>
+
+</html>

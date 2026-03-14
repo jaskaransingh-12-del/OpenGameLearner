@@ -1,17 +1,66 @@
-OpenGameLearner — AI That Learns Any Game From Scratch
+# OpenGameLearner
 
-OpenGameLearner is an experimental AI framework that learns to play and master games **without predefined rules, strategies, or human guidance. Instead of relying on hardcoded logic, the system uses **reinforcement learning, self-play, and neural networks** to discover optimal strategies through continuous interaction with its environment.
+OpenGameLearner is a Python game-AI project that trains and serves simple game-playing agents with a Flask frontend. The current demo focuses on Tic-Tac-Toe with a neural network and Monte Carlo Tree Search (MCTS), plus a lightweight Snake page for future expansion.
 
-The goal of this project is to build a generalized game-learning system capable of adapting to different types of games, including board games, grid-based environments, and custom simulations. By repeatedly playing against itself, the AI gradually improves its decision-making and develops increasingly effective strategies.
+## Features
 
-The framework is designed with a modular architecture, making it easy to integrate new game environments, experiment with different learning techniques, and analyze training results. This allows developers and researchers to explore how AI systems can learn complex behaviors through experience rather than explicit programming.
+- Tic-Tac-Toe against an AI-backed opponent
+- PyTorch policy/value network
+- MCTS search for move selection
+- AI evaluation, heatmap, and top-move explanations in the UI
+- Training code for improving the model
 
-Key features include:
+## Project structure
 
-• Self-play training that enables the AI to improve autonomously
-• Reinforcement learning engine for strategy discovery
-• Modular environment system supporting multiple games
-• Neural network models for policy and value prediction
-• Training visualization tools to track learning progress
+```text
+OpenGameLearner/
+|- ai/                 # Search and self-play logic
+|- environments/       # Game environments
+|- neural_network/     # PyTorch models
+|- training/           # Training loop
+|- ui/                 # Flask app, templates, styles
+|- tests/              # Test area
+|- requirements.txt
+|- model.pth           # Trained checkpoint
+```
 
-Inspired by research systems such as AlphaZero, OpenGameLearner demonstrates how intelligent agents can **learn how to play games from scratch**, adapting and evolving their strategies through experimentation and experience.
+## Run locally
+
+1. Create a virtual environment.
+2. Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+3. Start the app:
+
+```bash
+python ui/app.py
+```
+
+4. Open [http://127.0.0.1:5000](http://127.0.0.1:5000)
+
+## Publish to GitHub
+
+If you want to turn this folder into a GitHub project, run these commands in this directory after installing Git:
+
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+git remote add origin <your-github-repo-url>
+git push -u origin main
+```
+
+## AI elements added
+
+The Tic-Tac-Toe page is set up to show:
+
+- live AI board evaluation
+- search heatmap
+- top candidate moves
+- game result/status messaging
+
+That makes the project easier to demo, explain, and share on GitHub.
